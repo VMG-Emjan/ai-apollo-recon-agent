@@ -11,7 +11,7 @@ The project has two parts, both written in Markdown and run by Claude Code with 
 - **[`web-recon/SKILL.md`](web-recon/SKILL.md)** is the skill. It controls the browser, reads page data with JavaScript and writes the spreadsheet.
 - **[`veri-analizi-agent/`](veri-analizi-agent/)** ("data analysis agent") runs the skill and reports results and KPIs. It also improves the skill over time, following set rules.
 
-Additional docs: [IS_TANIMI_VE_KULLANIM.txt](IS_TANIMI_VE_KULLANIM.txt) (what it does and how to use it, in Turkish) and [KURULUM.md](KURULUM.md) (installation).
+Additional docs: [IS_TANIMI_VE_KULLANIM.txt](IS_TANIMI_VE_KULLANIM.txt) (what it does and how to use it) and [KURULUM.md](KURULUM.md) (installation).
 
 ## Features
 
@@ -82,7 +82,7 @@ veri-analizi-agent/
 ├── RULES.md                  limits, when to hand off to a person, file safety
 └── skills/WEB_RECON.md       pointer to the installed skill
 KURULUM.md                    installation
-IS_TANIMI_VE_KULLANIM.txt     what it does and how to use it (Turkish)
+IS_TANIMI_VE_KULLANIM.txt     what it does and how to use it
 ```
 
 ## Status and limitations

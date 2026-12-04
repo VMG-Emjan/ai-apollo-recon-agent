@@ -1,86 +1,88 @@
 ---
 name: web-recon
 description: >
-  Apollo.io filtrelenmiş şirket listesini tarayıp her şirket için website +
-  LinkedIn + çalışan sayısı + yetkili kişileri Apollo'dan çeker, sonra şirketin
-  websitesine girip telefon + e-posta toplar ve AI ürün/iş yapıp yapmadığını
-  tespit eder. Sonucu Excel sütun düzenine birebir uyan .xlsx (ve yedek CSV)
-  tablosuna yazar. Playwright MCP kullanır: browser_navigate, browser_evaluate,
-  browser_snapshot, browser_wait_for, browser_tabs. Tetikleyiciler:
+  Scans an Apollo.io filtered company list and, for each company, pulls the website +
+  LinkedIn + employee count + key contacts from Apollo, then visits the company's
+  website to collect phone + e-mail and detects whether the company makes AI
+  products / does AI work. Writes the result to an .xlsx (plus a backup CSV) table
+  that matches the Excel column layout exactly. Uses Playwright MCP: browser_navigate,
+  browser_evaluate, browser_snapshot, browser_wait_for, browser_tabs. Triggers:
   "şirket tara", "apollo listesini işle", "iletişim bilgisi topla",
-  "AI iş yapıyor mu", "şirket websitelerini kontrol et", /web-recon.
+  "AI iş yapıyor mu", "şirket websitelerini kontrol et", "scan companies",
+  "process the apollo list", "collect contact info", "does it do AI work",
+  "check company websites", /web-recon.
 ---
 
-# web-recon — Apollo Keşif & Veri Toplama Skill'i
+# web-recon — Apollo Recon & Data Collection Skill
 
-## Amaç
+## Purpose
 
-Apollo.io filtrelenmiş arama (veya şirket listesi) → her şirket için website +
-LinkedIn + çalışan sayısı + yetkili kişiler (Apollo'dan) + telefon + e-posta +
-AI durumu (şirket websitesinden) → Excel'e hazır **.xlsx** tablo.
+Apollo.io filtered search (or a company list) → for each company: website +
+LinkedIn + employee count + key contacts (from Apollo) + phone + e-mail +
+AI status (from the company website) → an Excel-ready **.xlsx** table.
 
-> **Ana ders (batch1, 2026-06-15):** Apollo org sayfası website/LinkedIn/çalışan/
-> lead'i %100 verir → en güvenilir kaynak. Google aramaya gerek yok. Telefon/email
-> Apollo'da kilitli (kredi) → şirket websitesinden alınır.
+> **Main lesson (batch1, 2026-06-15):** The Apollo org page gives website/LinkedIn/employees/
+> leads 100% of the time → the most reliable source. No Google search needed. Phone/email
+> are locked in Apollo (credits) → take them from the company website.
 
-## Gerekli Araçlar (Playwright MCP — ToolSearch ile yükle)
+## Required Tools (Playwright MCP — load with ToolSearch)
 
-| Araç | Ne için |
-|------|---------|
-| `browser_navigate` | Apollo org / şirket websitesi aç |
-| `browser_evaluate` | Sayfadan JS ile veri çek (asıl iş aracı — snapshot'tan hızlı/temiz) |
-| `browser_wait_for` | Apollo lead'leri async yüklenir; "Suggested leads" çıkana kadar bekle |
-| `browser_tabs` | Apollo companies sekmesi ↔ org sekmesi geçiş |
-| `browser_snapshot` | Gerekirse element ref'i; genelde evaluate yeter |
-| `browser_press_key` | Apollo "Quick search" dialog fokus çalarsa `Escape` |
+| Tool | What for |
+|------|----------|
+| `browser_navigate` | Open the Apollo org page / company website |
+| `browser_evaluate` | Pull data from the page with JS (the main work tool — faster/cleaner than snapshot) |
+| `browser_wait_for` | Apollo leads load async; wait until "Suggested leads" appears |
+| `browser_tabs` | Switch between the Apollo companies tab ↔ org tab |
+| `browser_snapshot` | Element refs if needed; evaluate is usually enough |
+| `browser_press_key` | `Escape` if the Apollo "Quick search" dialog steals focus |
 
-> **Kural:** Veri çekimi `browser_evaluate` ile. Apollo snapshot'ı ~67KB gürültü
-> (Quick search dialog fokus çalar) → evaluate ile DOM'dan direkt oku.
+> **Rule:** Pull data with `browser_evaluate`. An Apollo snapshot is ~67KB of noise
+> (the Quick search dialog steals focus) → read directly from the DOM with evaluate.
 
-## Ön koşul — Apollo login
+## Prerequisite — Apollo login
 
-Apollo giriş ister. Playwright tarayıcısı ayrı oturum.
-1. Org linkine git → `/login`'e düşerse kullanıcıdan **manuel giriş** iste
-   (açık pencerede Google/email ile). "tamam" deyince devam.
-2. **Email/telefon reveal Apollo kredisi harcar** → varsayılan: kullanma, websiteden
-   al. Kullanıcı "Apollo kredisi kullan" derse "Access email" butonuna bas.
+Apollo requires a login. The Playwright browser is a separate session.
+1. Go to the org link → if it lands on `/login`, ask the user for a **manual login**
+   (with Google/email in the open window). Continue when they say "tamam".
+2. **Revealing email/phone spends Apollo credits** → default: do not use it, take them from the
+   website. If the user says "Apollo kredisi kullan" (use Apollo credits), press the "Access email" button.
 
-## Girdi
+## Input
 
-- **Apollo filtrelenmiş search URL'i** (`app.apollo.io/#/companies?...`) — tercih edilen.
-- Veya org linkleri listesi / şirket isimleri.
-- Liste yoksa kullanıcıdan iste.
+- **Apollo filtered search URL** (`app.apollo.io/#/companies?...`) — preferred.
+- Or a list of org links / company names.
+- If there is no list, ask the user for one.
 
-## Çıktı — Excel sütun düzenine BİREBİR
+## Output — EXACTLY matching the Excel column layout
 
-Birincil: **`<outputs>/YYYY-MM-DD_web-recon.xlsx`** (sütunlar ayrık, Excel'de direkt açılır).
-Yedek: aynı isimde `.csv` (UTF-8 BOM).
+Primary: **`<outputs>/YYYY-MM-DD_web-recon.xlsx`** (separate columns, opens directly in Excel).
+Backup: a `.csv` with the same name (UTF-8 BOM).
 
-Sütun sırası:
+Column order:
 ```
 Marka Ismi,Kisi Ismi,Kisi Ismi 2,Telefon no,Telefon no 2,E-Mail,E-Mail 2,WebSitesi,AI Prodducts yes/no,Calisan Sayisi,LinkedIn
 ```
 
-| Sütun | Kaynak | Kural |
-|-------|--------|-------|
-| Marka Ismi | Apollo | şirket adı |
-| Kisi Ismi | Apollo leads | en kıdemli kişi (CEO/Founder/Managing Director/GM) |
-| Kisi Ismi 2 | Apollo leads | ikinci kıdemli, yoksa boş |
-| Telefon no | website İletişim | birincil; `tel:` linki en güvenilir |
-| Telefon no 2 | website İletişim | varsa ikinci, yoksa boş |
-| E-Mail | website İletişim | birincil; `mailto:` en güvenilir |
-| E-Mail 2 | website İletişim | varsa ikinci, yoksa boş |
-| WebSitesi | Apollo | resmi domain |
-| AI Prodducts yes/no | website içerik | `yes`/`no` — İSME değil İÇERİĞE bak |
-| Calisan Sayisi | Apollo | sayı (LinkedIn'e gerek yok) |
-| LinkedIn | Apollo | şirket LinkedIn URL'i |
+| Column | Source | Rule |
+|--------|--------|------|
+| Marka Ismi | Apollo | company name |
+| Kisi Ismi | Apollo leads | most senior person (CEO/Founder/Managing Director/GM) |
+| Kisi Ismi 2 | Apollo leads | second most senior, otherwise empty |
+| Telefon no | website Contact | primary; a `tel:` link is the most reliable |
+| Telefon no 2 | website Contact | second one if any, otherwise empty |
+| E-Mail | website Contact | primary; `mailto:` is the most reliable |
+| E-Mail 2 | website Contact | second one if any, otherwise empty |
+| WebSitesi | Apollo | official domain |
+| AI Prodducts yes/no | website content | `yes`/`no` — look at the CONTENT, NOT the NAME |
+| Calisan Sayisi | Apollo | number (no need for LinkedIn) |
+| LinkedIn | Apollo | company LinkedIn URL |
 
-> Bulunamayan hücre **boş** — asla uydurma.
+> A cell that cannot be found stays **empty** — never fabricate.
 
-## Akış (her şirket için tekrarla)
+## Flow (repeat for each company)
 
-### 0. Şirket listesini al
-Apollo companies sekmesinde `browser_evaluate` ile org linklerini + toplam sayıyı çek:
+### 0. Get the company list
+In the Apollo companies tab, pull the org links + total count with `browser_evaluate`:
 ```js
 () => {
   const t=document.body.innerText;
@@ -93,11 +95,11 @@ Apollo companies sekmesinde `browser_evaluate` ile org linklerini + toplam sayı
   return {total, companies};
 }
 ```
-> Liste >25 ise sayfalama (`page=2...`) gerekir; her sayfayı sırayla çek.
+> If the list is >25, pagination (`page=2...`) is required; pull each page in order.
 
-### 1. Apollo org sayfası → website + LinkedIn + çalışan + lead
-1. `browser_navigate` org linkine.
-2. `browser_wait_for` text `"Suggested leads"` (async; ~8sn).
+### 1. Apollo org page → website + LinkedIn + employees + leads
+1. `browser_navigate` to the org link.
+2. `browser_wait_for` text `"Suggested leads"` (async; ~8s).
 3. `browser_evaluate`:
 ```js
 () => {
@@ -113,12 +115,12 @@ Apollo companies sekmesinde `browser_evaluate` ile org linklerini + toplam sayı
   return out;
 }
 ```
-4. `externalLinks`'ten website (linkedin/facebook olmayan) + LinkedIn URL ayır.
-5. `leadsSeg`'ten en kıdemli 2 kişi → Kisi Ismi, Kisi Ismi 2 (ünvana göre: C-Suite/
-   Founder/Director/Manager öncelikli).
+4. From `externalLinks`, separate the website (not linkedin/facebook) + the LinkedIn URL.
+5. From `leadsSeg`, the 2 most senior people → Kisi Ismi, Kisi Ismi 2 (by title: C-Suite/
+   Founder/Director/Manager take priority).
 
-### 2. Şirket websitesi → telefon + email + AI
-1. `browser_navigate` website. (Cloudflare "Bir dakika lütfen" çıkarsa 5-6sn bekle/reload.)
+### 2. Company website → phone + email + AI
+1. `browser_navigate` to the website. (If Cloudflare shows "Bir dakika lütfen" ("One moment, please"), wait 5-6s/reload.)
 2. `browser_evaluate`:
 ```js
 () => {
@@ -134,19 +136,19 @@ Apollo companies sekmesinde `browser_evaluate` ile org linklerini + toplam sayı
   return {mailto,tel,contact,emails,phones,aiHits};
 }
 ```
-3. Anasayfada telefon/email yoksa `contact` linkine git, tekrar çalıştır.
-4. `mailto`/`tel` öncelikli (en temiz). Yoksa metin regex'i. Doldur.
-5. **AI etiketi:** `aiHits` boşsa `no`. Doluysa **bağlam** kontrol et — gerçek AI ürün/
-   hizmet mi yoksa ad/tesadüf mü? Şüpheliyse `no` + sohbette belirt.
-   > Tuzak: "AI Turkey" = Animation International (firma adı), yapay zeka değil.
-   > Bir çalışanın "AI Content Creator" ünvanı = firma AI ürünü demek değil.
+3. If the homepage has no phone/email, go to the `contact` link and run it again.
+4. `mailto`/`tel` take priority (cleanest). Otherwise the text regex. Fill in.
+5. **AI label:** if `aiHits` is empty → `no`. If it is not empty, check the **context** — is it a real AI product/
+   service, or a name/coincidence? If in doubt → `no` + mention it in the chat.
+   > Trap: "AI Turkey" = Animation International (company name), not artificial intelligence.
+   > An employee's "AI Content Creator" title ≠ the company has an AI product.
 
-### 3. Satırı biriktir
-Veriyi 11 alanlık satır olarak diziye ekle.
+### 3. Accumulate the row
+Add the data to the array as an 11-field row.
 
-## Bitişte — .xlsx üret (Excel COM, PowerShell)
+## At the end — produce the .xlsx (Excel COM, PowerShell)
 
-CSV'yi Türkçe Excel `;` beklediği için tek sütuna yığıyor → **gerçek .xlsx yaz**:
+Because Turkish-locale Excel expects `;`, a CSV piles up into a single column → **write a real .xlsx**:
 ```powershell
 $excel = New-Object -ComObject Excel.Application
 $excel.Visible=$false; $excel.DisplayAlerts=$false
@@ -159,21 +161,21 @@ $ws.Rows.Item(1).Font.Bold=$true
 [void]$ws.Columns.AutoFit()
 $wb.SaveAs($xlsx,51); $wb.Close($false); $excel.Quit()  # 51=xlsx
 ```
-Yedek: aynı veriden UTF-8 BOM `.csv` de yaz (Google Sheets/yedek için).
+Backup: also write a UTF-8 BOM `.csv` from the same data (for Google Sheets/backup).
 
-## Bitişte — rapor
-- Özet: kaç şirket, kaç website, kaç `yes` AI, hangi hücreler eksik.
-- KPI ölç: dolu hücre oranı, website isabeti, AI etiketi (spot-check).
-- Dosya yolları (.xlsx + .csv).
-- Engellenen şirket (Cloudflare/login) varsa ayrı listele.
+## At the end — report
+- Summary: how many companies, how many websites, how many `yes` AI, which cells are missing.
+- Measure KPIs: filled-cell rate, website accuracy, AI label (spot-check).
+- File paths (.xlsx + .csv).
+- If any company was blocked (Cloudflare/login), list it separately.
 
-## Sınırlar / Dikkat
-- Apollo email/telefon reveal kredi harcar → varsayılan kullanma.
-- Email/telefon/isim asla uydurma; yoksa boş.
-- Cloudflare/captcha/login duvarını zorlama → website var işaretle, eksik bırak, devam.
-- İsme bakarak AI etiketleme — içeriğe bak.
-- Her şirket arası gereksiz screenshot/snapshot alma → bağlam şişer, evaluate kullan.
+## Limits / Caution
+- Apollo email/phone reveal spends credits → do not use it by default.
+- Never fabricate an email/phone/name; if missing, leave it empty.
+- Do not force a Cloudflare/captcha/login wall → mark that the website exists, leave it incomplete, move on.
+- Never label AI by looking at the name — look at the content.
+- Do not take unnecessary screenshots/snapshots between companies → context bloats; use evaluate.
 
-## Hızlı başlatma
-"web-recon ile şu Apollo listesini tara" → Apollo login doğrula → org listesini çek →
-şirket şirket işle → .xlsx + .csv üret → KPI raporla.
+## Quick start
+"web-recon ile şu Apollo listesini tara" ("scan this Apollo list with web-recon") → verify the Apollo login →
+pull the org list → process company by company → produce .xlsx + .csv → report KPIs.

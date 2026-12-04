@@ -1,129 +1,134 @@
 ===========================================================================
-  VERI ANALIZI AGENT + web-recon SKILL
-  Is Tanimi ve Kullanma Talimatlari
+  DATA ANALYSIS AGENT (veri-analizi-agent) + web-recon SKILL
+  Job Description and Usage Instructions
 ===========================================================================
-  Tarih: 2026-06-15
-  Paket konumu: Chrome/
+  Date: 2026-06-15
+  Package location: Chrome/
 ===========================================================================
 
 
-1) BU NEDIR?
+1) WHAT IS THIS?
 ---------------------------------------------------------------------------
-Apollo.io uzerindeki filtrelenmis sirket listesini otomatik tarayan bir
-sistem. Her sirket icin website, LinkedIn, calisan sayisi, yetkili kisiler,
-telefon, e-posta toplar ve sirketin AI (yapay zeka) ile is yapip yapmadigini
-tespit eder. Sonucu Excel'e hazir .xlsx tablo olarak verir.
+A system that automatically scans a filtered company list on Apollo.io.
+For each company it collects the website, LinkedIn, employee count, key
+contacts, phone and e-mail, and detects whether the company does AI
+(artificial intelligence) work. It delivers the result as an Excel-ready
+.xlsx table.
 
-Iki parca:
-  - SKILL (web-recon) : Asil isi yapan playbook. Tarayiciyi surer, veri ceker.
-  - AGENT (veri-analizi-agent) : Skill'i yonetir, calistirir, raporlar, KPI olcer.
+Two parts:
+  - SKILL (web-recon) : The playbook that does the actual work. Drives the browser, pulls data.
+  - AGENT (veri-analizi-agent) : Manages the skill, runs it, reports, measures KPIs.
 
 
-2) NE ISE YARAR? (Is Tanimi)
+2) WHAT IS IT FOR? (Job Description)
 ---------------------------------------------------------------------------
-Girdi : Apollo filtrelenmis arama linki (ornek asagida).
-Cikti : Her sirket icin 11 sutunluk satir -> .xlsx tablo.
+Input  : An Apollo filtered search link (example below).
+Output : An 11-column row per company -> .xlsx table.
 
-11 sutun:
-  1.  Marka Ismi            (Apollo)
-  2.  Kisi Ismi             (Apollo - en kidemli kisi: CEO/Founder/Director)
-  3.  Kisi Ismi 2           (Apollo - ikinci kidemli)
-  4.  Telefon no            (sirket websitesi iletisim)
-  5.  Telefon no 2          (varsa)
-  6.  E-Mail                (sirket websitesi iletisim)
-  7.  E-Mail 2              (varsa)
+11 columns (column names are kept exactly as written):
+  1.  Marka Ismi            (Apollo - brand/company name)
+  2.  Kisi Ismi             (Apollo - most senior person: CEO/Founder/Director)
+  3.  Kisi Ismi 2           (Apollo - second most senior)
+  4.  Telefon no            (company website contact page)
+  5.  Telefon no 2          (if any)
+  6.  E-Mail                (company website contact page)
+  7.  E-Mail 2              (if any)
   8.  WebSitesi             (Apollo)
-  9.  AI Prodducts yes/no   (website icerigine gore yes/no)
-  10. Calisan Sayisi        (Apollo)
+  9.  AI Prodducts yes/no   (yes/no based on website content)
+  10. Calisan Sayisi        (Apollo - employee count)
   11. LinkedIn              (Apollo)
 
-Bulunamayan hucre BOS birakilir - asla uydurulmaz.
+A cell that cannot be found is left EMPTY - never fabricated.
 
 
-3) NASIL CALISIR? (Akis)
+3) HOW DOES IT WORK? (Flow)
 ---------------------------------------------------------------------------
-  ADIM 0: Apollo'ya giris (manuel - kullanici yapar).
-  ADIM 1: Apollo companies sayfasindan sirket listesini cek.
-  ADIM 2: Her sirket icin sirayla:
-          a) Apollo org sayfasi -> website + LinkedIn + calisan + kisiler
-          b) Sirket websitesi -> iletisim sayfasi -> telefon + e-posta
-          c) Website icerigi -> AI keyword + baglam -> yes/no
-          d) 11 sutunluk satiri biriktir
-  ADIM 3: Tum satirlar -> .xlsx (+ yedek .csv) uret
-  ADIM 4: Rapor: kac sirket, kac website, kac AI, eksikler, KPI
+  STEP 0: Log in to Apollo (manual - the user does it).
+  STEP 1: Pull the company list from the Apollo companies page.
+  STEP 2: For each company, in order:
+          a) Apollo org page -> website + LinkedIn + employees + contacts
+          b) Company website -> contact page -> phone + e-mail
+          c) Website content -> AI keywords + context -> yes/no
+          d) Accumulate the 11-column row
+  STEP 3: All rows -> produce .xlsx (+ backup .csv)
+  STEP 4: Report: how many companies, how many websites, how many AI, gaps, KPIs
 
 
-4) NASIL CALISTIRILIR? (Kullanim)
+4) HOW TO RUN IT? (Usage)
 ---------------------------------------------------------------------------
-Claude Code'a su sekilde soyle:
+Tell Claude Code:
 
   "veri-analizi-agent ile su Apollo listesini tara: <APOLLO-LINK>"
+  ("Use veri-analizi-agent to scan this Apollo list: <APOLLO-LINK>")
 
-veya dogrudan skill:
+or the skill directly:
 
   "/web-recon  <APOLLO-LINK>"
 
-Ornek Apollo link (filtrelenmis arama):
+Example Apollo link (filtered search):
   https://app.apollo.io/#/companies?organizationLocations[]=Turkey&
   organizationNumEmployeesRanges[]=1%2C10&...&page=1
 
-NE OLUR:
-  1. Tarayici acilir, Apollo login ekrani gelirse SEN manuel giris yap
-     (Google/email ile). "tamam" de.
-  2. Agent sirketleri sirayla gezer.
-  3. Bitince .xlsx dosya yolu + ozet rapor verir.
+WHAT HAPPENS:
+  1. The browser opens; if the Apollo login screen appears, YOU log in
+     manually (with Google/email). Then say "tamam" ("ok").
+  2. The agent visits the companies one by one.
+  3. When finished, it gives the .xlsx file path + a summary report.
 
-ONEMLI KARARLAR:
-  - Apollo'da e-posta/telefon KILITLI (kredi harcar). Varsayilan: KULLANMA,
-    bilgiyi sirket websitesinden al. Kredi kullanmami istersen soyle.
-  - Buyuk liste (>25 sirket) sayfalama gerektirir; agent sayfa sayfa ilerler.
+IMPORTANT DECISIONS:
+  - In Apollo, e-mail/phone are LOCKED (they spend credits). Default: DO NOT USE
+    them; take the information from the company website. Say so if you want
+    credits to be used.
+  - A large list (>25 companies) needs pagination; the agent goes page by page.
 
 
-5) CIKTI NEREDE?
+5) WHERE IS THE OUTPUT?
 ---------------------------------------------------------------------------
-  veri-analizi-agent/outputs/YYYY-MM-DD_web-recon.xlsx   <- BUNU AC (Excel)
-  veri-analizi-agent/outputs/YYYY-MM-DD_web-recon.csv    <- yedek (virgul)
-  veri-analizi-agent/outputs/..._excel-tr.csv            <- TR Excel (;)
+  veri-analizi-agent/outputs/YYYY-MM-DD_web-recon.xlsx   <- OPEN THIS (Excel)
+  veri-analizi-agent/outputs/YYYY-MM-DD_web-recon.csv    <- backup (comma)
+  veri-analizi-agent/outputs/..._excel-tr.csv            <- Turkish Excel (;)
 
-NOT: CSV'yi Turkce Excel acinca tek sutuna yigabilir (Excel ; ayrac bekler).
-     Bu yuzden .xlsx kullan - sutunlar ayrik gelir.
+NOTE: When Turkish-locale Excel opens the CSV, it may pile everything into one
+     column (Excel expects the ; separator). So use the .xlsx - the columns
+     come out separate.
 
 
-6) GEREKSINIMLER
+6) REQUIREMENTS
 ---------------------------------------------------------------------------
-  - Claude Code (skill + agent calistirmak icin)
-  - Playwright MCP kurulu (tarayici araclari) - .mcp.json'da tanimli
-  - Microsoft Excel kurulu (.xlsx uretimi Excel COM kullanir)
-       Excel yoksa -> sadece CSV uretilir.
-  - Apollo.io hesabi (calisirken manuel login)
+  - Claude Code (to run the skill + agent)
+  - Playwright MCP installed (browser tools) - defined in .mcp.json
+  - Microsoft Excel installed (.xlsx output uses Excel COM)
+       Without Excel -> only CSV is produced.
+  - An Apollo.io account (manual login while running)
 
 
-7) KURULUM (yeni sistem)
+7) INSTALLATION (new system)
 ---------------------------------------------------------------------------
   1. web-recon/SKILL.md  ->  <kullanici>/.claude/skills/web-recon/SKILL.md
   2. veri-analizi-agent/  ->  <workspace>/Agent Dosyalari/agents/
-  3. AGENT_REGISTRY.md'ye agent satiri ekle (status: Active)
-  4. Claude Code oturumu yeniden baslat (skill yuklensin)
-  Detay: KURULUM.md dosyasina bak.
+  3. Add the agent row to AGENT_REGISTRY.md (status: Active)
+  4. Restart the Claude Code session (so the skill is loaded)
+  Details: see KURULUM.md.
 
 
-8) KURALLAR / SINIRLAR
+8) RULES / LIMITS
 ---------------------------------------------------------------------------
-  - Veri uydurma yok. Bulunamayan = bos.
-  - Captcha/login/Cloudflare duvarini zorlama -> website var isaretle, gec.
-  - AI etiketi ISME degil ICERIGE gore. (Ornek tuzak: "AI Turkey" = Animation
-    International firma adi, yapay zeka degil.)
-  - Apollo kredisi varsayilan kullanilmaz.
-  - Onaysiz disa e-posta/mesaj gondermez.
+  - No fabricated data. Not found = empty.
+  - Do not force a captcha/login/Cloudflare wall -> mark that the website
+    exists, move on.
+  - The AI label is based on CONTENT, not the NAME. (Example trap: "AI Turkey"
+    = the company name Animation International, not artificial intelligence.)
+  - Apollo credits are not used by default.
+  - Never sends external e-mails/messages without approval.
 
 
-9) KPI (basari olcutu) - batch1 baseline
+9) KPI (success criteria) - batch1 baseline
 ---------------------------------------------------------------------------
-  Dolu hucre orani   : %80   (hedef >=%70)
-  Website isabeti     : %100  (hedef >=%85)
-  AI etiketi dogrulugu: %100  (hedef >=%90)
+  Filled-cell rate     : 80%   (target >=70%)
+  Website accuracy     : 100%  (target >=85%)
+  AI label accuracy    : 100%  (target >=90%)
 
 
 ===========================================================================
-  Sorun / gelistirme: agent MEMORY.md ve journal/ dosyalarina bakilir.
+  Problems / improvements: see the agent's MEMORY.md and journal/ files.
 ===========================================================================

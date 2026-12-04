@@ -5,14 +5,12 @@ This folder was prepared to be moved to another system. Contents:
 ```
 Chrome/
 ├── web-recon/
-│   └── SKILL.md              ← Claude Code skill (Apollo → .xlsx veri toplama)
-└── veri-analizi-agent/       ← Agent (skill'i yönetir, raporlar)
+│   └── SKILL.md              ← Claude Code skill (Apollo → .xlsx data collection)
+└── veri-analizi-agent/       ← Agent (manages the skill, reports)
     ├── AGENT.md  HEARTBEAT.md  RULES.md  MEMORY.md
-    ├── skills/WEB_RECON.md   ← skill'e pointer
-    └── outputs/              ← batch1 örnek çıktı (.xlsx + .csv)
+    ├── skills/WEB_RECON.md   ← pointer to the skill
+    └── outputs/              ← batch1 sample output (.xlsx + .csv)
 ```
-
-(`web-recon/SKILL.md` is the Claude Code skill that collects Apollo data into `.xlsx`; `veri-analizi-agent/` is the agent that manages the skill and reports; `skills/WEB_RECON.md` is a pointer to the skill; `outputs/` holds the batch1 sample output.)
 
 ## Installation on the New System
 
