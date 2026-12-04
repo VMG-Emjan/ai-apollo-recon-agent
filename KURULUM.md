@@ -1,6 +1,6 @@
-# Taşıma Paketi — Veri Analizi Agent + web-recon Skill
+# Transfer Package — Data Analysis Agent + web-recon Skill
 
-Bu klasör başka sisteme taşınmak için hazırlandı. İçindekiler:
+This folder was prepared to be moved to another system. Contents:
 
 ```
 Chrome/
@@ -12,41 +12,44 @@ Chrome/
     └── outputs/              ← batch1 örnek çıktı (.xlsx + .csv)
 ```
 
-## Yeni Sistemde Kurulum
+(`web-recon/SKILL.md` is the Claude Code skill that collects Apollo data into `.xlsx`; `veri-analizi-agent/` is the agent that manages the skill and reports; `skills/WEB_RECON.md` is a pointer to the skill; `outputs/` holds the batch1 sample output.)
 
-### 1. Skill'i yerleştir
-`web-recon/` klasörünü Claude Code skill dizinine kopyala:
+## Installation on the New System
+
+### 1. Place the skill
+Copy the `web-recon/` folder into the Claude Code skills directory:
 ```
 <yeni-sistem>/.claude/skills/web-recon/SKILL.md
 ```
 Windows: `C:\Users\<kullanici>\.claude\skills\web-recon\SKILL.md`
 Mac/Linux: `~/.claude/skills/web-recon/SKILL.md`
 
-Claude Code oturumu yeniden başlat → skill `/web-recon` olarak yüklenir.
+Restart the Claude Code session → the skill is loaded as `/web-recon`.
 
-### 2. Agent'ı yerleştir
-`veri-analizi-agent/` klasörünü agent workspace'ine kopyala:
+### 2. Place the agent
+Copy the `veri-analizi-agent/` folder into the agent workspace:
 ```
 <workspace>/Agent Dosyaları/agents/veri-analizi-agent/
 ```
-`AGENT_REGISTRY.md`'ye satır ekle (status: Active).
+Add a row to `AGENT_REGISTRY.md` (status: Active).
 
-### 3. Gereksinimler
-- **Playwright MCP** kurulu olmalı (tarayıcı araçları). `.mcp.json`'da tanımlı.
-- **Microsoft Excel** kurulu olmalı (.xlsx üretimi Excel COM kullanır). Excel yoksa
-  skill yalnızca CSV üretir — SKILL.md'deki xlsx adımını atla.
-- **Apollo.io hesabı** — skill çalışırken manuel login istenir.
+### 3. Requirements
+- **Playwright MCP** must be installed (browser tools). It is defined in `.mcp.json`.
+- **Microsoft Excel** must be installed (.xlsx output uses Excel COM). Without Excel
+  the skill produces CSV only — skip the xlsx step in SKILL.md.
+- **Apollo.io account** — a manual login is requested while the skill runs.
 
-### 4. WEB_RECON.md pointer yolu
-`veri-analizi-agent/skills/WEB_RECON.md` skill'i `~/.claude/skills/web-recon/SKILL.md`
-yolundan gösterir. Yeni sistemde yol farklıysa pointer'ı güncelle.
+### 4. WEB_RECON.md pointer path
+`veri-analizi-agent/skills/WEB_RECON.md` points to the skill at the path `~/.claude/skills/web-recon/SKILL.md`.
+If the path is different on the new system, update the pointer.
 
-## Çalıştırma
+## Running
 ```
 "veri-analizi-agent ile şu Apollo listesini tara: <apollo-search-url>"
 ```
-veya HEARTBEAT.md döngüsünü çalıştır. Akış: Apollo login → org listesi →
-şirket şirket (Apollo veri + website iletişim + AI tespiti) → .xlsx + .csv → KPI rapor.
+(“Use veri-analizi-agent to scan this Apollo list: <apollo-search-url>”)
+or run the HEARTBEAT.md loop. Flow: Apollo login → org list →
+company by company (Apollo data + website contact details + AI detection) → .xlsx + .csv → KPI report.
 
-## Mevcut KPI Baseline (batch1, 10 şirket)
-- Dolu hücre: %80 · Website isabeti: %100 · AI etiketi: %100
+## Current KPI Baseline (batch1, 10 companies)
+- Filled cells: 80% · Website accuracy: 100% · AI label: 100%
