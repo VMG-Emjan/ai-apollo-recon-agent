@@ -1,5 +1,7 @@
 # Apollo Recon Agent
 
+> 🇹🇷 **Türkçe sürüm:** Bu projenin Türkçe belgeli hâli [Releases → Türkçe sürüm](https://github.com/VMG-Emjan/ai-apollo-recon-agent/releases/tag/turkce) altında. *(A Turkish-language edition is available under Releases.)*
+
 A Claude Code agent and `web-recon` skill that turns a filtered Apollo.io company list into a spreadsheet of leads. From Apollo it takes each company's website, LinkedIn page, employee count and most senior people. From the company's own website it takes a phone number, an e-mail address and a yes/no flag for whether the company works on AI.
 
 <!-- TODO: add demo GIF here -->
