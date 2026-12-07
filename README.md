@@ -1,97 +1,116 @@
+<div align="center">
+
+<img src="docs/assets/logo.svg" alt="Apollo Recon Agent logo" width="120">
+
 # Apollo Recon Agent
 
-> 🇹🇷 **Türkçe sürüm:** Bu projenin Türkçe belgeli hâli [Releases → Türkçe sürüm](https://github.com/VMG-Emjan/ai-apollo-recon-agent/releases/tag/turkce) altında. *(A Turkish-language edition is available under Releases.)*
+**Turn a filtered Apollo.io company list into a clean lead spreadsheet.**
 
-A Claude Code agent and `web-recon` skill that turns a filtered Apollo.io company list into a spreadsheet of leads. From Apollo it takes each company's website, LinkedIn page, employee count and most senior people. From the company's own website it takes a phone number, an e-mail address and a yes/no flag for whether the company works on AI.
+A Claude Code agent and `web-recon` skill that reads each company from Apollo, then its own website.<br />
+It fills an 11-column Excel layout, never invents a cell and never sends a message.
 
-<!-- TODO: add demo GIF here -->
+[![Claude Code](https://img.shields.io/badge/Claude%20Code-skill%20%2B%20agent-d97757?style=flat-square)](web-recon/SKILL.md)
+[![Playwright MCP](https://img.shields.io/badge/Playwright-MCP-2ead33?style=flat-square)](https://github.com/microsoft/playwright-mcp)
+[![Output](https://img.shields.io/badge/output-.xlsx%20%2B%20.csv-217346?style=flat-square)](docs/reference.md)
+[![No credits](https://img.shields.io/badge/Apollo%20credits-not%20used%20by%20default-f4c430?style=flat-square)](docs/safety.md)
 
-## Overview
+<sub>**English** · [Türkçe sürüm (Releases)](https://github.com/VMG-Emjan/ai-apollo-recon-agent/releases/tag/turkce)</sub>
 
-The project has two parts, both written in Markdown and run by Claude Code with Playwright MCP:
+<a href="#get-started"><img alt="Get started" src="https://img.shields.io/badge/Get%20started-4493F8?style=for-the-badge" height="40"></a> <a href="docs/safety.md"><img alt="Safety and rules" src="https://img.shields.io/badge/Safety%20and%20rules-24292f?style=for-the-badge" height="40"></a> <a href="docs/architecture.md"><img alt="How it works" src="https://img.shields.io/badge/How%20it%20works-24292f?style=for-the-badge" height="40"></a>
 
-- **[`web-recon/SKILL.md`](web-recon/SKILL.md)** is the skill. It controls the browser, reads page data with JavaScript and writes the spreadsheet.
-- **[`veri-analizi-agent/`](veri-analizi-agent/)** ("data analysis agent") runs the skill and reports results and KPIs. It also improves the skill over time, following set rules.
+<br />
 
-Additional docs: [IS_TANIMI_VE_KULLANIM.txt](IS_TANIMI_VE_KULLANIM.txt) (what it does and how to use it) and [KURULUM.md](KURULUM.md) (installation).
+<img src="docs/assets/hero.svg" alt="Apollo search, Apollo company page, company website, 11-column row, xlsx and csv with a KPI report." width="1000" />
 
-## Features
+<sub>One company at a time: Apollo for who they are, their own website for how to reach them.</sub>
 
-- Reads the company list straight from an Apollo search URL, page by page when there are more than 25 results
-- Picks the two most senior contacts from Apollo's suggested leads, with C-suite, founders and directors first
-- Finds a phone number and e-mail on the company website. It checks `tel:` and `mailto:` links first, then the page text, then the contact page.
-- Marks whether the company actually works on AI, using a keyword search in English and Turkish followed by a context check
-- Spends no Apollo credits unless the user asks; contact details come from public websites
-- Writes an `.xlsx` file, a UTF-8 CSV backup and a short report at the end of each run
+<img src="docs/assets/readme/screen-extractor.jpg" alt="Output of the web-recon step 2 extractor on two fictitious local pages." width="1000" />
+
+<sub>Real output of the skill's own website extractor (step 2 of `SKILL.md`), run on two fictitious pages served on localhost. No Apollo or third-party site was contacted.</sub>
+
+</div>
+
+## What Apollo Recon Agent does
+
+Building a lead list from Apollo by hand means opening every company, copying its website and people, then
+hunting for a phone number and e-mail on its site. This project gives Claude Code a skill that does that
+loop through Playwright MCP and an agent that runs it, reports KPIs and improves the skill under set rules.
+You log in to Apollo yourself; the skill only reads.
+
+| Part | What it does |
+|---|---|
+| [`web-recon/SKILL.md`](web-recon/SKILL.md) | Browser flow, JavaScript extractors, Excel export |
+| [`veri-analizi-agent/`](veri-analizi-agent/) | Runs the skill, reports results and KPIs, journals skill changes |
+| Company list | Read from an Apollo search URL, page by page past 25 results |
+| Contacts | Two most senior people from Apollo's suggested leads |
+| Phone / e-mail | `tel:` and `mailto:` links first, then page text, then the contact page |
+| AI flag | English and Turkish keywords, then a context check (names do not count) |
+| Output | `YYYY-MM-DD_web-recon.xlsx`, a UTF-8 CSV backup and a short report |
+
+## Get started
+
+You need Claude Code, Playwright MCP and an Apollo.io account (you log in manually). `.xlsx` output needs Excel on Windows; otherwise the skill writes CSV only.
+
+1. Copy `web-recon/` to `~/.claude/skills/web-recon/` and restart Claude Code.
+2. Optionally copy `veri-analizi-agent/` into your agent workspace.
+3. Run `/web-recon <apollo-search-url>`, log in when the Apollo login page appears and reply "tamam".
+
+Full steps: [setup and reference](docs/reference.md#getting-started) and [KURULUM.md](KURULUM.md).
+
+## Showcases
+
+### Phone, e-mail and AI flag from a company website
+
+<img src="docs/assets/readme/extractor.svg" alt="The step 2 extractor finds mailto, tel, contact links and AI keywords; a company called AI Turkey with no AI content gets AI = no." width="800" />
+
+<img src="docs/assets/readme/screen-extractor.jpg" alt="JSON results of the step 2 extractor for the two fictitious pages." width="800" />
+
+<sub>Real output of the JavaScript in `SKILL.md` step 2, run with Playwright on two fictitious local pages (example.com addresses, 555 test number).</sub>
+
+The second page is the trap the skill warns about: a studio called "AI Turkey" that makes animation. The
+extractor finds no AI keywords in its content, so the company is marked `no`.
+
+### Exactly the target Excel layout
+
+<img src="docs/assets/readme/layout.svg" alt="The 11 output columns and where each comes from." width="800" />
+
+<img src="docs/assets/readme/screen-output-layout.jpg" alt="The output section of web-recon/SKILL.md rendered by GitHub." width="800" />
+
+<sub>The output contract as written in `web-recon/SKILL.md`, rendered with GitHub's Markdown API.</sub>
+
+### Rules the agent works under
+
+<img src="docs/assets/readme/screen-rules.jpg" alt="veri-analizi-agent/RULES.md rendered by GitHub: what the agent can and cannot do, and when it hands off." width="800" />
+
+<sub>`veri-analizi-agent/RULES.md` rendered with GitHub's Markdown API (first screen).</sub>
 
 ## How it works
 
-```
-Apollo search URL  (the user logs in to Apollo manually)
-  0. Companies page → company links + total count
-  ── for each company ──
-  1. Apollo company page → website, LinkedIn, employee count, suggested leads
-  2. Company website     → tel/mailto links, e-mails, phones, AI keyword matches
-  3. Build an 11-column row
-  ──
-  .xlsx + .csv → report: companies, websites found, AI = yes, missing cells, blocked sites
-```
+The skill reads pages with `browser_evaluate` instead of snapshots, because Apollo snapshots are about 67 KB of
+noise. Each company becomes one 11-column row; the rows go to Excel through COM automation and to a CSV backup.
+[Flow, output columns and AI detection →](docs/architecture.md)
 
-The skill reads data with `browser_evaluate` instead of page snapshots. Apollo snapshots are large (about 67 KB) and full of noise, which fills up the model's context.
+## Quality
 
-**Output columns:** `Marka Ismi` (company), `Kisi Ismi` and `Kisi Ismi 2` (top two contacts), `Telefon no` and `Telefon no 2`, `E-Mail` and `E-Mail 2`, `WebSitesi`, `AI Prodducts yes/no`, `Calisan Sayisi` (employee count) and `LinkedIn`. Company, contacts, website, employee count and LinkedIn come from Apollo; phones, e-mails and the AI flag come from the company website. Headers are kept exactly as written, including the misspelled `Prodducts`, because the output has to match the target Excel layout.
+- The step 2 extractor was run for this README on fictitious local pages (screenshot above).
+- `AGENT.md` sets KPI targets (≥70% cells filled, ≥85% websites correct, ≥90% AI flags correct). The docs report one first batch of 10 companies at 80%, 100% and 100%, measured by the author.
+- There are no automated tests: the project is Markdown instructions plus JavaScript snippets.
 
-**AI detection:** the skill searches the page text for terms such as "artificial intelligence", "machine learning", "LLM", "GPT", "chatbot", "computer vision", "generative" and their Turkish equivalents. If nothing matches, the company is marked `no`. Any match is then checked in context: "AI" in the company name, or one employee's AI job title, is not enough. Doubtful cases are marked `no` and mentioned in the chat.
+## Known limitations
 
-## Safety and rules
-
-These rules come from [`AGENT.md`](veri-analizi-agent/AGENT.md), [`RULES.md`](veri-analizi-agent/RULES.md) and `SKILL.md`:
-
-- Never invents data. Cells it cannot fill stay empty.
-- Uses Apollo's paid reveal for e-mails and phone numbers only when the user explicitly asks.
-- Does not try to get past CAPTCHAs, login walls or Cloudflare checks. It records that the site exists, leaves the gaps and moves on.
-- Never sends e-mails or messages. It only collects data and reports.
-- Does not decide which companies or sectors to target; a person provides the list.
-- Before changing the skill, it writes the reason in its journal.
-- Output files start with the date, so existing files are never overwritten.
-- It hands control back to a person when a column keeps coming back empty, a login wall keeps blocking it, the list is broken, or KPIs fall without a clear reason.
-
-## Tech stack
-
-Claude Code (skills and agents), Playwright MCP (`browser_navigate`, `browser_evaluate`, `browser_wait_for`, `browser_tabs`), JavaScript for reading page content, and PowerShell with Excel COM automation for `.xlsx` output, plus CSV.
-
-## Getting started
-
-You need Claude Code, Playwright MCP and an Apollo.io account (you log in manually). Producing `.xlsx` files also needs Microsoft Excel on Windows; without it, the skill writes CSV only.
-
-1. Copy `web-recon/` to `~/.claude/skills/web-recon/` and restart Claude Code. The skill then appears as `/web-recon`.
-2. Optionally, copy `veri-analizi-agent/` into your agent workspace. If the skill lives somewhere else, update the path in `skills/WEB_RECON.md`.
-3. Run either of these:
-   ```
-   /web-recon <apollo-search-url>
-   ```
-   ```
-   Use veri-analizi-agent to scan this Apollo list: <apollo-search-url>
-   ```
-   When the browser reaches Apollo's login page, log in yourself and reply "tamam" (OK). The results are saved as `outputs/YYYY-MM-DD_web-recon.xlsx` and `.csv`.
-
-## Project structure
-
-```
-web-recon/SKILL.md            the skill: flow, JavaScript extractors, Excel export
-veri-analizi-agent/
-├── AGENT.md                  mission, KPIs, input/output contracts
-├── RULES.md                  limits, when to hand off to a person, file safety
-└── skills/WEB_RECON.md       pointer to the installed skill
-KURULUM.md                    installation
-IS_TANIMI_VE_KULLANIM.txt     what it does and how to use it
-```
-
-## Status and limitations
-
-- KPI targets in `AGENT.md`: at least 70% of cells filled, at least 85% of websites correct and at least 90% of AI flags correct, checked by sampling. The docs report one first batch of 10 companies at 80%, 100% and 100%. That is a small sample measured by the author.
-- It depends on Apollo's current interface (for example, the "Suggested leads" section) and on company websites being reachable.
+- Depends on Apollo's current interface and on company websites being reachable.
 - `.xlsx` export only works on Windows with Excel installed.
-- `KURULUM.md` mentions `HEARTBEAT.md`, `MEMORY.md` and sample outputs that are not in this repo.
-- The output contains business contact details. Follow Apollo's terms and data-protection law when you use it.
-- Related project: `auto-n8n-email-outreach` reads this column layout, with an added `Gönderildi` (sent) status column.
+- The output contains business contact details: follow Apollo's terms and data-protection law.
+
+More in [status and limitations](docs/limitations.md).
+
+## Documentation
+
+| Page | Contents |
+|---|---|
+| [Overview and features](docs/overview.md) | The two parts and the feature list |
+| [How it works](docs/architecture.md) | Flow, output columns, AI detection |
+| [Safety and rules](docs/safety.md) | Rules from `AGENT.md`, `RULES.md` and `SKILL.md` |
+| [Setup and reference](docs/reference.md) | Tech stack, getting started, project structure |
+| [Status and limitations](docs/limitations.md) | KPIs, dependencies, missing files |
+| [IS_TANIMI_VE_KULLANIM.txt](IS_TANIMI_VE_KULLANIM.txt) · [KURULUM.md](KURULUM.md) | Usage and installation (Turkish) |
