@@ -9,7 +9,7 @@ Chrome/
 └── veri-analizi-agent/       ← Agent (manages the skill, reports)
     ├── AGENT.md  HEARTBEAT.md  RULES.md  MEMORY.md
     ├── skills/WEB_RECON.md   ← pointer to the skill
-    └── outputs/              ← batch1 sample output (.xlsx + .csv)
+    └── outputs/              ← batch output (.xlsx + .csv); the batch1 sample is not published
 ```
 
 ## Installation on the New System
